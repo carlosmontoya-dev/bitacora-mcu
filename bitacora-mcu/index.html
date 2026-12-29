@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bitácora MCU</title>
-<meta name="claude:search" content="Lista en español de películas y series del universo Marvel para marcar como vistas y calificar. Al marcar un título aparecen un resumen y sus acontecimientos clave, con progreso por fase. Cada título tiene un enlace para buscar su página oficial.">
+<meta name="claude:search" content="Lista en español de películas y series del universo Marvel para marcar como vistas y calificar. Al marcar un título aparecen un resumen y sus acontecimientos clave, con progreso por fase. Cada título tiene un enlace a IMDb.">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef0f8;--card:#fff;--tx:#151a33;--mu:#555c7c;--red:#c8102e;--gold:#8a6100;--ln:#cfd3e6}
@@ -64,6 +64,15 @@ article{border:0;border-radius:18px;padding:12px;margin-bottom:14px;box-shadow:0
 #tabs{border-top:1px solid var(--ln);gap:4px}#tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--mu);font-size:12px;font-weight:600;padding:4px}
 #tabs svg{width:48px;height:28px;padding:3px 13px;border-radius:999px}
 #tabs button[aria-pressed=true]{background:none;color:var(--tx)}#tabs button[aria-pressed=true] svg{background:var(--red);color:#fff}
+#resumen .panel{background:var(--card);border-radius:18px;padding:14px;margin-bottom:6px}.anillo{flex-basis:92px;height:92px;font-size:26px}
+button.cv{padding:0;border:0;border-radius:10px;cursor:zoom-in}div.cv{cursor:default}.fav{font-size:13px;margin-right:6px}
+textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:8px;margin-top:6px}
+#vis{border:0;background:none;padding:0;text-align:center;max-width:94vw}#vis::backdrop{background:#000e}#vimg{max-width:100%;max-height:78vh;display:block;margin:0 auto 10px;border-radius:12px}
+#tabs{padding:2px 8px calc(2px + env(safe-area-inset-bottom,0px))}#tabs button{flex-direction:row;justify-content:center;gap:6px;max-width:150px;font-size:12px}#tabs svg{width:34px;height:24px;padding:3px 8px}
+main{padding-bottom:64px}
+.barra{display:flex;flex-direction:column;gap:8px}#q{padding:10px 16px}
+nav#fil{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;overflow:visible;padding:0}
+#fil select{width:100%;min-width:0;font:inherit;font-size:14px;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:999px;padding:8px 12px}
 </style><link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -74,12 +83,12 @@ article{border:0;border-radius:18px;padding:12px;margin-bottom:14px;box-shadow:0
 <header><div><h1>Bitácora MCU</h1><div id="tot" role="status"></div><div id="gems"></div></div></header>
 <main>
 <section id="fan" hidden></section>
-<div id="cat"><div class="barra">
+<div id="cat"><section id="resumen"></section><div class="barra">
 <input id="q" type="search" placeholder="Buscar película o serie" aria-label="Buscar">
 <nav id="fil"></nav></div>
-<p><small>Los resúmenes (con spoilers) aparecen solo al marcar el título como visto.</small></p>
 <div id="list"></div></div>
 </main>
+<dialog id="vis" aria-label="Póster ampliado"><img id="vimg" alt=""><button>Cerrar</button></dialog>
 <nav id="tabs" aria-label="Secciones"><button data-tab="cat" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Catálogo</span></button><button data-tab="fan" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M12 20V4M20 20v-6"/></svg><span>Mi progreso</span></button></nav>
 <script>
 // F = película, S = serie o especial. Formato: tipo|año|título|resumen|hechos
@@ -155,14 +164,10 @@ const K='bitacora-mcu';let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}ca
 const col=['#3b82f6','#e11d48','#f97316','#eab308','#22c55e','#a855f7'];
 let fil='Todo',crono=true;
 const ORD=[4,22,0,2,1,3,5,6,8,7,9,10,16,13,11,12,14,28,19,17,15,18,21,20,23,27,43,29,25,26,30,31,24,33,35,32,34,39,45,38,36,37,40,41,42,44,47,48,46,50,52,49,51,53,54,55,56,58,57,59];const $=i=>document.getElementById(i);
-const FIL={Todo:()=>1,Películas:x=>x.t=='F',Series:x=>x.t=='S',Vistas:x=>S[x.n],Pendientes:x=>!S[x.n]};
+const FIL={Favoritas:x=>X[x.n]?.f,Todo:()=>1,Películas:x=>x.t=='F',Series:x=>x.t=='S',Vistas:x=>S[x.n],Pendientes:x=>!S[x.n]};
 function portada(x,i){let u;try{u=localStorage.getItem(K+'-img-'+x.n)}catch(e){}
 const m=TM[x.n];if(!u&&m?.p&&/^\/[\w.-]+$/.test(m.p))u='https://image.tmdb.org/t/p/w342'+m.p;
-return `<label class="cv">${u?`<img src="${u}" alt="Póster de ${x.n}">`:'+ Póster'}<input type="file" accept="image/*" data-c="${i}" aria-label="Elegir póster de ${x.n}"></label>`}
-document.addEventListener('change',ev=>{const i=ev.target.dataset.c,file=ev.target.files?.[0];if(i===undefined||!file)return;
-const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=200;c.height=300;
-const z=Math.max(200/im.width,300/im.height),w=im.width*z,h=im.height*z;c.getContext('2d').drawImage(im,(200-w)/2,(300-h)/2,w,h);
-try{localStorage.setItem(K+'-img-'+D[i].n,c.toDataURL('image/jpeg',.75));draw()}catch(e){$('tot').textContent='No hay espacio para guardar ese póster.'}};im.src=r.result};r.readAsDataURL(file)});
+return u?`<button class="cv" data-zoom="${i}" aria-label="Ampliar póster de ${x.n}"><img src="${u.replace(/"/g,'')}" alt="Póster de ${x.n}"></button>`:`<div class="cv">${x.a}</div>`}
 const FICHA={"Iron Man": ["Jon Favreau", "Robert Downey Jr., Gwyneth Paltrow"], "El increíble Hulk": ["Louis Leterrier", "Edward Norton, Liv Tyler"], "Iron Man 2": ["Jon Favreau", "Robert Downey Jr., Scarlett Johansson"], "Thor": ["Kenneth Branagh", "Chris Hemsworth, Tom Hiddleston"], "Capitán América: El primer vengador": ["Joe Johnston", "Chris Evans, Hayley Atwell"], "Los Vengadores": ["Joss Whedon", "Robert Downey Jr., Chris Evans"], "Iron Man 3": ["Shane Black", "Robert Downey Jr., Guy Pearce"], "Thor: Un mundo oscuro": ["Alan Taylor", "Chris Hemsworth, Natalie Portman"], "Capitán América y el Soldado del Invierno": ["Anthony y Joe Russo", "Chris Evans, Sebastian Stan"], "Guardianes de la Galaxia": ["James Gunn", "Chris Pratt, Zoe Saldaña"], "Vengadores: La era de Ultrón": ["Joss Whedon", "Robert Downey Jr., James Spader"], "Ant-Man": ["Peyton Reed", "Paul Rudd, Evangeline Lilly"], "Capitán América: Civil War": ["Anthony y Joe Russo", "Chris Evans, Robert Downey Jr."], "Doctor Strange": ["Scott Derrickson", "Benedict Cumberbatch, Tilda Swinton"], "Guardianes de la Galaxia Vol. 2": ["James Gunn", "Chris Pratt, Kurt Russell"], "Spider-Man: De regreso a casa": ["Jon Watts", "Tom Holland, Michael Keaton"], "Thor: Ragnarok": ["Taika Waititi", "Chris Hemsworth, Cate Blanchett"], "Pantera Negra": ["Ryan Coogler", "Chadwick Boseman, Michael B. Jordan"], "Vengadores: Infinity War": ["Anthony y Joe Russo", "Robert Downey Jr., Josh Brolin"], "Ant-Man and the Wasp": ["Peyton Reed", "Paul Rudd, Evangeline Lilly"], "Capitana Marvel": ["Anna Boden y Ryan Fleck", "Brie Larson, Samuel L. Jackson"], "Vengadores: Endgame": ["Anthony y Joe Russo", "Robert Downey Jr., Chris Evans"], "Spider-Man: Lejos de casa": ["Jon Watts", "Tom Holland, Jake Gyllenhaal"], "Black Widow": ["Cate Shortland", "Scarlett Johansson, Florence Pugh"], "Shang-Chi": ["Destin Daniel Cretton", "Simu Liu, Tony Leung"], "Eternals": ["Chloé Zhao", "Gemma Chan, Richard Madden"], "Spider-Man: Sin camino a casa": ["Jon Watts", "Tom Holland, Zendaya"], "Doctor Strange en el multiverso de la locura": ["Sam Raimi", "Benedict Cumberbatch, Elizabeth Olsen"], "Thor: Amor y trueno": ["Taika Waititi", "Chris Hemsworth, Natalie Portman"], "Pantera Negra: Wakanda por siempre": ["Ryan Coogler", "Letitia Wright, Tenoch Huerta"], "Ant-Man and the Wasp: Quantumania": ["Peyton Reed", "Paul Rudd, Jonathan Majors"], "Guardianes de la Galaxia Vol. 3": ["James Gunn", "Chris Pratt, Bradley Cooper"], "The Marvels": ["Nia DaCosta", "Brie Larson, Iman Vellani"], "Deadpool & Wolverine": ["Shawn Levy", "Ryan Reynolds, Hugh Jackman"], "Capitán América: Un nuevo mundo": ["Julius Onah", "Anthony Mackie, Harrison Ford"], "Thunderbolts*": ["Jake Schreier", "Florence Pugh, Sebastian Stan"], "Los 4 Fantásticos: Primeros pasos": ["Matt Shakman", "Pedro Pascal, Vanessa Kirby"], "Spider-Man: Brand New Day": ["Destin Daniel Cretton", "Tom Holland, Sadie Sink"], "Avengers: Doomsday": ["Anthony y Joe Russo", "Robert Downey Jr., Chris Hemsworth"]};
 function fan(){
 const v=D.filter(x=>S[x.n]).length,r=['Civil','Recluta de S.H.I.E.L.D.','Agente','Héroe en formación','Vengador','Guardián del multiverso'][v==D.length?5:Math.ceil(v/D.length*4)];
@@ -175,9 +180,9 @@ ${top.length?`<p>Tu top ${top.length}:</p><ol>${top.map(x=>`<li>${x.n} (${S[x.n]
 document.addEventListener('click',ev=>{const d=ev.target.closest('button')?.dataset;if(!d)return;
 if(d.tab){pestana(d.tab);scrollTo(0,0)}
 if(d.ir){pestana('cat');fil='Todo';$('q').value='';draw();$('a'+d.ir).scrollIntoView({behavior:'smooth'})}
-if(d.bk){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,_img:Object.fromEntries(D.map(x=>[x.n,localStorage.getItem(K+'-img-'+x.n)]).filter(p=>p[1]))})],{type:'application/json'}));a.download='progreso-mcu.json';a.click()}});
+if(d.bk){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,_x:X,_img:Object.fromEntries(D.map(x=>[x.n,localStorage.getItem(K+'-img-'+x.n)]).filter(p=>p[1]))})],{type:'application/json'}));a.download='progreso-mcu.json';a.click()}});
 document.addEventListener('change',ev=>{if(ev.target.id!='imp'||!ev.target.files[0])return;
-ev.target.files[0].text().then(t=>{const o=JSON.parse(t);D.forEach(x=>{const e=o[x.n];if(e)S[x.n]={e:Math.min(5,Math.max(0,+e.e||0))}});D.forEach(x=>{const u=o._img?.[x.n];if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u))localStorage.setItem(K+'-img-'+x.n,u)});localStorage.setItem(K,JSON.stringify(S));draw()}).catch(()=>{$('tot').textContent='No se pudo leer ese archivo.'})});
+ev.target.files[0].text().then(t=>{const o=JSON.parse(t);D.forEach(x=>{const e=o[x.n];if(e)S[x.n]={e:Math.min(5,Math.max(0,+e.e||0))}});D.forEach(x=>{const u=o._img?.[x.n];if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u))localStorage.setItem(K+'-img-'+x.n,u)});D.forEach(x=>{const e=o._x?.[x.n];if(e)X[x.n]={f:!!e.f,t:String(e.t||'').slice(0,500)}});gx();localStorage.setItem(K,JSON.stringify(S));draw()}).catch(()=>{$('tot').textContent='No se pudo leer ese archivo.'})});
 navigator.storage?.persist?.();
 const abiertos=new Set();
 document.addEventListener('toggle',ev=>{const k=ev.target.dataset?.d;if(k)ev.target.open?abiertos.add(k):abiertos.delete(k)},true);
@@ -185,11 +190,11 @@ function pestana(t){$('cat').hidden=t!='cat';$('fan').hidden=t!='fan';document.q
 const TK=K+'-tmdb',TD=K+'-tmdb-datos';let TM={};try{TM=JSON.parse(localStorage.getItem(TD))||{}}catch(e){}
 const EN=['Iron Man','The Incredible Hulk','Iron Man 2','Thor','Captain America: The First Avenger','The Avengers','Iron Man 3',"Agents of S.H.I.E.L.D.",'Thor: The Dark World','Captain America: The Winter Soldier','Guardians of the Galaxy','Avengers: Age of Ultron','Ant-Man','Daredevil','Captain America: Civil War','Doctor Strange','Guardians of the Galaxy Vol. 2','Spider-Man: Homecoming','Thor: Ragnarok','Black Panther','Avengers: Infinity War','Ant-Man and the Wasp','Captain Marvel','Avengers: Endgame','Spider-Man: Far From Home','WandaVision','The Falcon and the Winter Soldier','Loki','Black Widow','What If...?','Shang-Chi and the Legend of the Ten Rings','Eternals','Hawkeye','Spider-Man: No Way Home','Moon Knight','Doctor Strange in the Multiverse of Madness','Ms. Marvel','Thor: Love and Thunder','She-Hulk: Attorney at Law','Black Panther: Wakanda Forever','Ant-Man and the Wasp: Quantumania','Guardians of the Galaxy Vol. 3','Secret Invasion','Loki','The Marvels','Echo',"X-Men '97",'Deadpool & Wolverine','Agatha All Along','Captain America: Brave New World','Daredevil: Born Again','Thunderbolts*','Ironheart','The Fantastic Four: First Steps','Wonder Man','Daredevil: Born Again','The Punisher: One Last Kill','Spider-Man: Brand New Day','VisionQuest','Avengers: Doomsday'];
 function ajustes(){let t='';try{t=localStorage.getItem(TK)||''}catch(e){}
-return `<div><p><strong>Pósters automáticos (TMDB)</strong><br><small>${t?'Clave guardada en este dispositivo.':'Pega tu clave de API o token de lectura de TMDB.'} ${Object.values(TM).filter(m=>m.v==2).length} de ${D.length} cargados.</small></p><input id="tk" type="password" aria-label="Clave de TMDB" autocomplete="off"><p><button data-tm="1">Cargar pósters y sinopsis</button></p><small id="tmsg" role="status"></small><p><small>This product uses the TMDB API but is not endorsed or certified by TMDB.</small></p></div>`}
+return `<div><p><strong>Pósters automáticos (TMDB)</strong><br><small>${t?'Clave guardada en este dispositivo.':'Pega tu clave de API o token de lectura de TMDB.'} ${Object.values(TM).filter(m=>m.v==3).length} de ${D.length} cargados.</small></p><input id="tk" type="password" aria-label="Clave de TMDB" autocomplete="off"><p><button data-tm="1">Cargar pósters y sinopsis</button></p><small id="tmsg" role="status"></small><p><small>This product uses the TMDB API but is not endorsed or certified by TMDB.</small></p></div>`}
 async function tmdb(){let t=$('tk').value.trim();try{t=t||localStorage.getItem(TK)}catch(e){}
 if(!t){$('tmsg').textContent='Falta la clave.';return}
 const v3=t.length==32,msg=m=>{const el=$('tmsg');if(el)el.textContent=m};let fallos=0,causa='',seguidos=0;
-for(let i=0;i<D.length;i++){const x=D[i];if(TM[x.n]?.v==2)continue;msg(`Cargando ${i+1} de ${D.length}…`);
+for(let i=0;i<D.length;i++){const x=D[i];if(TM[x.n]?.v==3)continue;msg(`Cargando ${i+1} de ${D.length}…`);
 const serieSiguiente=/temporada/.test(x.n);let hit;
 try{for(const tipo of x.t=='F'?['movie','tv']:['tv','movie']){
 const q=new URLSearchParams({query:EN[i],language:'es-MX'});if(!serieSiguiente)q.set(tipo=='movie'?'primary_release_year':'first_air_date_year',x.a);if(v3)q.set('api_key',t);
@@ -197,10 +202,10 @@ const r=await fetch(`https://api.themoviedb.org/3/search/${tipo}?${q}`,v3?{}:{he
 if(r.status==401){msg('TMDB rechazó la clave. Revísala.');return}
 if(!r.ok)throw new Error('TMDB respondió con el código '+r.status);
 const l=(await r.json()).results;hit=l.find(m=>(m.original_title||m.original_name||'').toLowerCase()==EN[i].toLowerCase())||l[0];
-if(hit){const d=new URLSearchParams({language:'es-MX',append_to_response:'credits'});if(v3)d.set('api_key',t);
+if(hit){const d=new URLSearchParams({language:'es-MX',append_to_response:'credits,external_ids'});if(v3)d.set('api_key',t);
 const r2=await fetch(`https://api.themoviedb.org/3/${tipo}/${hit.id}?${d}`,v3?{}:{headers:{Authorization:'Bearer '+t}});
 if(!r2.ok)throw new Error('TMDB respondió con el código '+r2.status);const m=await r2.json();
-TM[x.n]={v:2,p:m.poster_path,b:m.backdrop_path,o:m.overview,n:m.vote_average,f:m.release_date||m.first_air_date,d:m.runtime,e:m.number_of_episodes,g:(m.genres||[]).slice(0,3).map(z=>z.name),c:(m.credits?.cast||[]).slice(0,6).map(z=>z.name+(z.character?' ('+z.character+')':''))};break}}
+TM[x.n]={v:3,id:m.external_ids?.imdb_id||m.imdb_id,p:m.poster_path,b:m.backdrop_path,o:m.overview,n:m.vote_average,f:m.release_date||m.first_air_date,d:m.runtime,e:m.number_of_episodes,g:(m.genres||[]).slice(0,3).map(z=>z.name),c:(m.credits?.cast||[]).slice(0,6).map(z=>z.name+(z.character?' ('+z.character+')':''))};break}}
 seguidos=0;if(!hit){fallos++;causa='sin resultados'}}catch(e){fallos++;causa=e.name+': '+e.message;if(++seguidos==3){msg('Me detuve tras 3 errores. '+causa);return}}}
 try{localStorage.setItem(TK,t);localStorage.setItem(TD,JSON.stringify(TM))}catch(e){}
 draw();msg(fallos?`Listo. ${fallos} no se cargaron. Causa del último: ${causa}`:'Listo.')}
@@ -212,18 +217,30 @@ const info=[m.n?'⭐ '+(+m.n).toFixed(1)+' TMDB':'',m.d?Math.floor(m.d/60)+' h '
 return `${info?`<div class="inf">${info}</div>`:''}<div>${(m.g||[]).map(g=>`<span class="gen">${esc(g)}</span>`).join('')}</div>${sin?`<p class="sin">${esc(sin)}</p>`:''}`}
 function mas(x){const m=TM[x.n];if(!m)return'';
 return `${img(m.b,'w780')?`<img class="fondo" loading="lazy" src="${img(m.b,'w780')}" alt="">`:''}${m.o?`<p>${esc(m.o)}</p>`:''}${m.f?`<p><small>Estreno: ${esc(m.f.split('-').reverse().join('/'))}</small></p>`:''}${m.c?.length?`<strong>Reparto</strong><ul>${m.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}`}
-function draw(){fan();
+const XK=K+'-extra';let X={};try{X=JSON.parse(localStorage.getItem(XK))||{}}catch(e){}
+const gx=()=>{try{localStorage.setItem(XK,JSON.stringify(X))}catch(e){$('tot').textContent='No se pudo guardar.'}};
+function inicio(){const v=D.filter(x=>S[x.n]).length,pc=Math.round(v/D.length*100),sig=ORD.find(i=>!S[D[i].n]);
+const min=D.reduce((t,x)=>t+(x.t=='F'&&S[x.n]&&TM[x.n]?.d||0),0),fav=D.filter(x=>X[x.n]?.f).length;
+$('resumen').innerHTML=`<div class="panel"><div class="anillo" style="--p:${pc}">${pc}%</div><div><strong>${v} de ${D.length} vistos</strong><br><small>Faltan ${D.length-v} · ${fav} favoritas${min?` · ${Math.round(min/60)} h en películas`:''}</small>${sig===undefined?'<br>¡Maratón completa!':`<br><small>Sigue: ${D[sig].n}</small><br><button data-ir="${sig}">Continuar</button>`}</div></div>`}
+document.addEventListener('input',ev=>{const i=ev.target.dataset.nota;if(i===undefined)return;const n=D[i].n;X[n]={...X[n],t:ev.target.value};gx()});
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b){if(ev.target.closest('#vis'))$('vis').close();return}const d=b.dataset;
+if(d.zoom){const im=b.querySelector('img');$('vimg').src=im.src.replace('/w342/','/w780/');$('vimg').alt=im.alt;$('vis').showModal()}
+if(b.closest('#vis'))$('vis').close();
+if(d.fav){const n=D[d.fav].n;X[n]={...X[n],f:!X[n]?.f};gx()}});
+document.addEventListener('change',ev=>{const t=ev.target.dataset.sel;if(!t)return;if(t=='f')fil=ev.target.value;else crono=!!ev.target.value;draw()});
+function draw(){fan();inicio();
 const foco=document.activeElement?.dataset.k;
 const v=D.filter(x=>S[x.n]).length;
 $('tot').textContent=`Has visto ${v} de ${D.length} títulos (${Math.round(v/D.length*100)} %)`;
 $('gems').innerHTML=col.map((c,i)=>{const p=D.filter(x=>x.f==i+1),n=p.filter(x=>S[x.n]).length;return`<div><div class="gem" style="background:linear-gradient(0deg,${c} ${n/p.length*100}%,#0006 0)"></div>Fase ${i+1}<br>${n}/${p.length}</div>`}).join('');
-$('fil').innerHTML=Object.keys(FIL).map(k=>`<button data-k="f${k}" data-f="${k}" aria-pressed="${k==fil}">${k}</button>`).join('')+`<button data-k="o" data-o="1">Orden: ${crono?'cronológico':'estreno'} ⇄</button>`;
+$('fil').innerHTML=`<select data-k="sf" data-sel="f" aria-label="Filtrar">${Object.keys(FIL).map(k=>`<option value="${k}" ${k==fil?'selected':''}>${k=='Todo'?'Todos los títulos':k}</option>`).join('')}</select><select data-k="so" data-sel="o" aria-label="Ordenar"><option value="1" ${crono?'selected':''}>Orden cronológico</option><option value="" ${crono?'':'selected'}>Orden de estreno</option></select>`;
 const q=$('q').value.toLowerCase();let fase=0,h='';
 (crono?ORD:D.map((_,i)=>i)).forEach(i=>{const x=D[i];if(!FIL[fil](x)||!x.n.toLowerCase().includes(q))return;
 if(!crono&&x.f!=fase){fase=x.f;h+=`<h2>Fase ${fase}</h2>`}
 const s=S[x.n];
-h+=`<article id="a${i}" style="--f:${col[x.f-1]}" class="${s?'v':''}"><div class="top">${portada(x,i)}<div style="flex:1"><h3>${crono?ORD.indexOf(i)+1+'. ':''}${x.n}</h3><small><span class="tag">Fase ${x.f}</span> ${x.t=='F'?'Película':'Serie o especial'}, ${x.a}</small>${extra(x)}${s?`<div class="st">${[1,2,3,4,5].map(e=>`<button data-k="s${i}-${e}" data-s="${i}" data-e="${e}" class="${e<=s.e?'on':''}" aria-label="${e} de 5">★</button>`).join('')}</div>`:''}<br><button data-k="v${i}" data-v="${i}" aria-pressed="${!!s}">${s?'Vista ✓':'Marcar vista'}</button><a href="https://www.google.com/search?q=${encodeURIComponent(x.n+' '+x.a+' Marvel página oficial Disney+')}" target="_blank" rel="noopener">Página oficial ↗</a></div></div>`;
+h+=`<article id="a${i}" style="--f:${col[x.f-1]}" class="${s?'v':''}"><div class="top">${portada(x,i)}<div style="flex:1"><h3>${crono?ORD.indexOf(i)+1+'. ':''}${x.n}</h3><small><span class="tag">Fase ${x.f}</span> ${x.t=='F'?'Película':'Serie o especial'}, ${x.a}</small>${extra(x)}${s?`<div class="st">${[1,2,3,4,5].map(e=>`<button data-k="s${i}-${e}" data-s="${i}" data-e="${e}" class="${e<=s.e?'on':''}" aria-label="${e} de 5">★</button>`).join('')}</div>`:''}<br><button class="fav" data-k="h${i}" data-fav="${i}" aria-pressed="${!!X[x.n]?.f}">${X[x.n]?.f?'♥ Favorita':'♡ Favorita'}</button><button data-k="v${i}" data-v="${i}" aria-pressed="${!!s}">${s?'Vista ✓':'Marcar vista'}</button><a href="${/^tt\d+$/.test(TM[x.n]?.id)?'https://www.imdb.com/title/'+TM[x.n].id+'/':'https://www.imdb.com/find/?q='+encodeURIComponent(EN[i]+' '+x.a)}" target="_blank" rel="noopener">Ver en IMDb ↗</a></div></div>`;
 const fi=FICHA[x.n];if(fi||TM[x.n])h+=`<details data-d="f${i}" ${abiertos.has('f'+i)?'open':''}><summary>Ver más información</summary>${mas(x)}${fi?`<p><small>Dirección: ${fi[0]}<br>Protagonistas: ${fi[1]}</small></p>`:''}</details>`;
+if(s)h+=`<details data-d="n${i}" ${abiertos.has('n'+i)?'open':''}><summary>Mi nota</summary><textarea data-nota="${i}" rows="3" maxlength="500" aria-label="Mi nota">${esc(X[x.n]?.t||'')}</textarea></details>`;
 if(s)h+=`<details data-d="r${i}" ${abiertos.has('r'+i)?'open':''}><summary>Resumen y lo importante</summary><p>${x.r}</p><ul>${x.h.map(y=>`<li>${y}</li>`).join('')}</ul></details>`;
 h+='</article>'});
 $('list').innerHTML=h||'<p>No hay títulos con ese filtro. Prueba con “Todo” o borra la búsqueda.</p>';
