@@ -73,6 +73,19 @@ main{padding-bottom:64px}
 .barra{display:flex;flex-direction:column;gap:8px}#q{padding:10px 16px}
 nav#fil{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;overflow:visible;padding:0}
 #fil select{width:100%;min-width:0;font:inherit;font-size:14px;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:999px;padding:8px 12px}
+.sin{-webkit-line-clamp:4;margin:10px 0 0}.st{display:flex;justify-content:center;margin-top:4px}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;justify-content:center}.acc button[data-v]{flex:1;font-weight:600}.acc .fav{margin:0}.acc a{flex-basis:100%;text-align:center;margin:0;color:var(--mu);text-decoration:none;font-size:14px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;padding:10px 16px;border-bottom-width:3px}h1{font-size:28px}
+.fases{background:var(--red);color:#fff;padding:0 16px 14px}.fases>div{max-width:760px;margin:auto}#gems{margin-top:8px}
+.barra{position:static}article{scroll-margin-top:70px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--red);z-index:16}
+body{background-color:var(--bg);background-image:radial-gradient(circle at 100% 20%,#7c3aed22,transparent 55%),radial-gradient(circle at 0 70%,#2563eb1f,transparent 55%);background-attachment:fixed}
+@media(prefers-color-scheme:dark){body{background-image:radial-gradient(#fff5 1px,transparent 1.5px),radial-gradient(circle at 100% 20%,#5b21b655,transparent 55%),radial-gradient(circle at 0 70%,#1d4ed844,transparent 55%);background-size:67px 67px,100% 100%,100% 100%}}
+#mini>div{display:flex;justify-content:space-between;font-size:14px;margin:4px 0}#mini i,#mini b{display:block;height:6px;border-radius:6px}#mini i{background:#0006}#mini b{background:#f2bd3d}
+article{scroll-margin-top:110px}
+header{position:static}
+#mini{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;background:var(--card);border-bottom:1px solid var(--ln);padding:6px 16px 10px;box-shadow:0 4px 10px #0002}#mini>*{max-width:760px;margin-left:auto;margin-right:auto}#mini i{background:var(--ln)}
+body::before{background:var(--card)}article{scroll-margin-top:70px}
 </style><link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -80,7 +93,9 @@ nav#fil{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;overflow:vis
 <meta name="theme-color" content="#c8102e">
 <link rel="icon" type="image/png" href="icon-192.png">
 </head><body>
-<header><div><h1>Bitácora MCU</h1><div id="tot" role="status"></div><div id="gems"></div></div></header>
+<header><div><h1>Bitácora MCU</h1></div></header>
+<div id="mini"></div>
+<div class="fases"><div><div id="tot" role="status"></div><div id="gems"></div></div></div>
 <main>
 <section id="fan" hidden></section>
 <div id="cat"><section id="resumen"></section><div class="barra">
@@ -212,15 +227,17 @@ draw();msg(fallos?`Listo. ${fallos} no se cargaron. Causa del último: ${causa}`
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-tm]'))tmdb()});
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const img=(r,w)=>/^\/[\w.-]+$/.test(r||'')?`https://image.tmdb.org/t/p/${w}${r}`:'';
-function extra(x){const m=TM[x.n]||{},sin=m.o||(S[x.n]?x.r:'');
+function sinopsis(x){const t=TM[x.n]?.o||(S[x.n]?x.r:'');return t?`<p class="sin">${esc(t)}</p>`:''}
+function extra(x){const m=TM[x.n]||{};
 const info=[m.n?'⭐ '+(+m.n).toFixed(1)+' TMDB':'',m.d?Math.floor(m.d/60)+' h '+m.d%60+' min':'',x.t=='S'&&m.e?m.e+' episodios':''].filter(Boolean).join(' · ');
-return `${info?`<div class="inf">${info}</div>`:''}<div>${(m.g||[]).map(g=>`<span class="gen">${esc(g)}</span>`).join('')}</div>${sin?`<p class="sin">${esc(sin)}</p>`:''}`}
+return `${info?`<div class="inf">${info}</div>`:''}<div>${(m.g||[]).map(g=>`<span class="gen">${esc(g)}</span>`).join('')}</div>`}
 function mas(x){const m=TM[x.n];if(!m)return'';
 return `${img(m.b,'w780')?`<img class="fondo" loading="lazy" src="${img(m.b,'w780')}" alt="">`:''}${m.o?`<p>${esc(m.o)}</p>`:''}${m.f?`<p><small>Estreno: ${esc(m.f.split('-').reverse().join('/'))}</small></p>`:''}${m.c?.length?`<strong>Reparto</strong><ul>${m.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}`}
 const XK=K+'-extra';let X={};try{X=JSON.parse(localStorage.getItem(XK))||{}}catch(e){}
 const gx=()=>{try{localStorage.setItem(XK,JSON.stringify(X))}catch(e){$('tot').textContent='No se pudo guardar.'}};
 function inicio(){const v=D.filter(x=>S[x.n]).length,pc=Math.round(v/D.length*100),sig=ORD.find(i=>!S[D[i].n]);
 const min=D.reduce((t,x)=>t+(x.t=='F'&&S[x.n]&&TM[x.n]?.d||0),0),fav=D.filter(x=>X[x.n]?.f).length;
+$('mini').innerHTML=`<div><span>${v} de ${D.length} vistas</span><strong>${pc}%</strong></div><i><b style="width:${pc}%"></b></i>`;
 $('resumen').innerHTML=`<div class="panel"><div class="anillo" style="--p:${pc}">${pc}%</div><div><strong>${v} de ${D.length} vistos</strong><br><small>Faltan ${D.length-v} · ${fav} favoritas${min?` · ${Math.round(min/60)} h en películas`:''}</small>${sig===undefined?'<br>¡Maratón completa!':`<br><small>Sigue: ${D[sig].n}</small><br><button data-ir="${sig}">Continuar</button>`}</div></div>`}
 document.addEventListener('input',ev=>{const i=ev.target.dataset.nota;if(i===undefined)return;const n=D[i].n;X[n]={...X[n],t:ev.target.value};gx()});
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b){if(ev.target.closest('#vis'))$('vis').close();return}const d=b.dataset;
@@ -238,7 +255,7 @@ const q=$('q').value.toLowerCase();let fase=0,h='';
 (crono?ORD:D.map((_,i)=>i)).forEach(i=>{const x=D[i];if(!FIL[fil](x)||!x.n.toLowerCase().includes(q))return;
 if(!crono&&x.f!=fase){fase=x.f;h+=`<h2>Fase ${fase}</h2>`}
 const s=S[x.n];
-h+=`<article id="a${i}" style="--f:${col[x.f-1]}" class="${s?'v':''}"><div class="top">${portada(x,i)}<div style="flex:1"><h3>${crono?ORD.indexOf(i)+1+'. ':''}${x.n}</h3><small><span class="tag">Fase ${x.f}</span> ${x.t=='F'?'Película':'Serie o especial'}, ${x.a}</small>${extra(x)}${s?`<div class="st">${[1,2,3,4,5].map(e=>`<button data-k="s${i}-${e}" data-s="${i}" data-e="${e}" class="${e<=s.e?'on':''}" aria-label="${e} de 5">★</button>`).join('')}</div>`:''}<br><button class="fav" data-k="h${i}" data-fav="${i}" aria-pressed="${!!X[x.n]?.f}">${X[x.n]?.f?'♥ Favorita':'♡ Favorita'}</button><button data-k="v${i}" data-v="${i}" aria-pressed="${!!s}">${s?'Vista ✓':'Marcar vista'}</button><a href="${/^tt\d+$/.test(TM[x.n]?.id)?'https://www.imdb.com/title/'+TM[x.n].id+'/':'https://www.imdb.com/find/?q='+encodeURIComponent(EN[i]+' '+x.a)}" target="_blank" rel="noopener">Ver en IMDb ↗</a></div></div>`;
+h+=`<article id="a${i}" style="--f:${col[x.f-1]}" class="${s?'v':''}"><div class="top">${portada(x,i)}<div style="flex:1"><h3>${crono?ORD.indexOf(i)+1+'. ':''}${x.n}</h3><small><span class="tag">Fase ${x.f}</span> ${x.t=='F'?'Película':'Serie o especial'}, ${x.a}</small>${extra(x)}</div></div>${sinopsis(x)}${s?`<div class="st">${[1,2,3,4,5].map(e=>`<button data-k="s${i}-${e}" data-s="${i}" data-e="${e}" class="${e<=s.e?'on':''}" aria-label="${e} de 5">★</button>`).join('')}</div>`:''}<div class="acc"><button class="fav" data-k="h${i}" data-fav="${i}" aria-pressed="${!!X[x.n]?.f}">${X[x.n]?.f?'♥ Favorita':'♡ Favorita'}</button><button data-k="v${i}" data-v="${i}" aria-pressed="${!!s}">${s?'Vista ✓':'Marcar vista'}</button><a href="${/^tt\d+$/.test(TM[x.n]?.id)?'https://www.imdb.com/title/'+TM[x.n].id+'/':'https://www.imdb.com/find/?q='+encodeURIComponent(EN[i]+' '+x.a)}" target="_blank" rel="noopener">Ver en IMDb ↗</a></div>`;
 const fi=FICHA[x.n];if(fi||TM[x.n])h+=`<details data-d="f${i}" ${abiertos.has('f'+i)?'open':''}><summary>Ver más información</summary>${mas(x)}${fi?`<p><small>Dirección: ${fi[0]}<br>Protagonistas: ${fi[1]}</small></p>`:''}</details>`;
 if(s)h+=`<details data-d="n${i}" ${abiertos.has('n'+i)?'open':''}><summary>Mi nota</summary><textarea data-nota="${i}" rows="3" maxlength="500" aria-label="Mi nota">${esc(X[x.n]?.t||'')}</textarea></details>`;
 if(s)h+=`<details data-d="r${i}" ${abiertos.has('r'+i)?'open':''}><summary>Resumen y lo importante</summary><p>${x.r}</p><ul>${x.h.map(y=>`<li>${y}</li>`).join('')}</ul></details>`;
