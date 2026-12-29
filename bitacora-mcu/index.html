@@ -56,6 +56,14 @@ details{margin-top:8px;border-top:1px solid var(--ln);padding-top:6px}summary{cu
 .top{align-items:flex-start}.cv{flex:0 0 42%;max-width:210px;border-radius:10px;box-shadow:0 6px 16px #0006}.top>div{min-width:0}
 .inf{font-size:13px;color:var(--gold);font-weight:600;margin-top:4px}.gen{display:inline-block;font-size:11px;border:1px solid var(--ln);border-radius:10px;padding:0 7px;margin:4px 4px 0 0}
 .sin{font-size:14px;line-height:1.4;margin:6px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.fondo{width:100%;border-radius:10px;margin-top:8px}.top a{display:block;margin:6px 0 0}
+body{background-image:radial-gradient(ellipse at top,#c8102e26,transparent 60%)}header::after{display:none}h1{font-style:normal;text-shadow:none}
+article{border:0;border-radius:18px;padding:12px;margin-bottom:14px;box-shadow:0 6px 20px #0003}article.v{box-shadow:0 0 0 1.5px var(--f),0 6px 20px #0003}
+.tag{background:none;color:var(--mu);padding:0;border-left:3px solid var(--f);border-radius:0;padding-left:6px}
+.sin{-webkit-line-clamp:5;color:var(--mu)}.st{text-align:left;margin-top:6px}.st button{font-size:26px;padding:0 3px}
+.top button[data-v]{width:100%;font-weight:600}.top a{color:var(--mu);text-decoration:none}
+#tabs{border-top:1px solid var(--ln);gap:4px}#tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--mu);font-size:12px;font-weight:600;padding:4px}
+#tabs svg{width:48px;height:28px;padding:3px 13px;border-radius:999px}
+#tabs button[aria-pressed=true]{background:none;color:var(--tx)}#tabs button[aria-pressed=true] svg{background:var(--red);color:#fff}
 </style><link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -72,7 +80,7 @@ details{margin-top:8px;border-top:1px solid var(--ln);padding-top:6px}summary{cu
 <p><small>Los resúmenes (con spoilers) aparecen solo al marcar el título como visto.</small></p>
 <div id="list"></div></div>
 </main>
-<nav id="tabs" aria-label="Secciones"><button data-tab="cat" aria-pressed="true">🎬 Catálogo</button><button data-tab="fan" aria-pressed="false">🏆 Mi progreso</button></nav>
+<nav id="tabs" aria-label="Secciones"><button data-tab="cat" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Catálogo</span></button><button data-tab="fan" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M12 20V4M20 20v-6"/></svg><span>Mi progreso</span></button></nav>
 <script>
 // F = película, S = serie o especial. Formato: tipo|año|título|resumen|hechos
 const RAW=`#1
@@ -199,9 +207,9 @@ draw();msg(fallos?`Listo. ${fallos} no se cargaron. Causa del último: ${causa}`
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-tm]'))tmdb()});
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const img=(r,w)=>/^\/[\w.-]+$/.test(r||'')?`https://image.tmdb.org/t/p/${w}${r}`:'';
-function extra(x){const m=TM[x.n];if(!m)return'';
+function extra(x){const m=TM[x.n]||{},sin=m.o||(S[x.n]?x.r:'');
 const info=[m.n?'⭐ '+(+m.n).toFixed(1)+' TMDB':'',m.d?Math.floor(m.d/60)+' h '+m.d%60+' min':'',x.t=='S'&&m.e?m.e+' episodios':''].filter(Boolean).join(' · ');
-return `${info?`<div class="inf">${info}</div>`:''}<div>${(m.g||[]).map(g=>`<span class="gen">${esc(g)}</span>`).join('')}</div>${m.o?`<p class="sin">${esc(m.o)}</p>`:''}`}
+return `${info?`<div class="inf">${info}</div>`:''}<div>${(m.g||[]).map(g=>`<span class="gen">${esc(g)}</span>`).join('')}</div>${sin?`<p class="sin">${esc(sin)}</p>`:''}`}
 function mas(x){const m=TM[x.n];if(!m)return'';
 return `${img(m.b,'w780')?`<img class="fondo" loading="lazy" src="${img(m.b,'w780')}" alt="">`:''}${m.o?`<p>${esc(m.o)}</p>`:''}${m.f?`<p><small>Estreno: ${esc(m.f.split('-').reverse().join('/'))}</small></p>`:''}${m.c?.length?`<strong>Reparto</strong><ul>${m.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}`}
 function draw(){fan();
@@ -214,9 +222,9 @@ const q=$('q').value.toLowerCase();let fase=0,h='';
 (crono?ORD:D.map((_,i)=>i)).forEach(i=>{const x=D[i];if(!FIL[fil](x)||!x.n.toLowerCase().includes(q))return;
 if(!crono&&x.f!=fase){fase=x.f;h+=`<h2>Fase ${fase}</h2>`}
 const s=S[x.n];
-h+=`<article id="a${i}" style="--f:${col[x.f-1]}" class="${s?'v':''}"><div class="top">${portada(x,i)}<div style="flex:1"><h3>${crono?ORD.indexOf(i)+1+'. ':''}${x.n}</h3><small><span class="tag">Fase ${x.f}</span> ${x.t=='F'?'🎬 Película':'📺 Serie o especial'}, ${x.a}</small>${extra(x)}<br><button data-k="v${i}" data-v="${i}" aria-pressed="${!!s}">${s?'Vista ✓':'Marcar vista'}</button><a href="https://www.google.com/search?q=${encodeURIComponent(x.n+' '+x.a+' Marvel página oficial Disney+')}" target="_blank" rel="noopener">Página oficial ↗</a></div></div>`;
+h+=`<article id="a${i}" style="--f:${col[x.f-1]}" class="${s?'v':''}"><div class="top">${portada(x,i)}<div style="flex:1"><h3>${crono?ORD.indexOf(i)+1+'. ':''}${x.n}</h3><small><span class="tag">Fase ${x.f}</span> ${x.t=='F'?'Película':'Serie o especial'}, ${x.a}</small>${extra(x)}${s?`<div class="st">${[1,2,3,4,5].map(e=>`<button data-k="s${i}-${e}" data-s="${i}" data-e="${e}" class="${e<=s.e?'on':''}" aria-label="${e} de 5">★</button>`).join('')}</div>`:''}<br><button data-k="v${i}" data-v="${i}" aria-pressed="${!!s}">${s?'Vista ✓':'Marcar vista'}</button><a href="https://www.google.com/search?q=${encodeURIComponent(x.n+' '+x.a+' Marvel página oficial Disney+')}" target="_blank" rel="noopener">Página oficial ↗</a></div></div>`;
 const fi=FICHA[x.n];if(fi||TM[x.n])h+=`<details data-d="f${i}" ${abiertos.has('f'+i)?'open':''}><summary>Ver más información</summary>${mas(x)}${fi?`<p><small>Dirección: ${fi[0]}<br>Protagonistas: ${fi[1]}</small></p>`:''}</details>`;
-if(s)h+=`<div class="st">${[1,2,3,4,5].map(e=>`<button data-k="s${i}-${e}" data-s="${i}" data-e="${e}" class="${e<=s.e?'on':''}" aria-label="${e} de 5">★</button>`).join('')}</div><details data-d="r${i}" ${abiertos.has('r'+i)?'open':''}><summary>Resumen y lo importante</summary><p>${x.r}</p><ul>${x.h.map(y=>`<li>${y}</li>`).join('')}</ul></details>`;
+if(s)h+=`<details data-d="r${i}" ${abiertos.has('r'+i)?'open':''}><summary>Resumen y lo importante</summary><p>${x.r}</p><ul>${x.h.map(y=>`<li>${y}</li>`).join('')}</ul></details>`;
 h+='</article>'});
 $('list').innerHTML=h||'<p>No hay títulos con ese filtro. Prueba con “Todo” o borra la búsqueda.</p>';
 if(foco)document.querySelector(`[data-k="${foco}"]`)?.focus({preventScroll:true});
