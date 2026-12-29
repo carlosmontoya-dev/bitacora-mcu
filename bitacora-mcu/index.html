@@ -26,14 +26,28 @@ article.v{border-left-color:var(--red)}
 .st button{border:0;background:none;font-size:28px;padding:2px 5px;color:var(--mu)}.st .on{color:var(--gold)}
 ul{padding-left:18px;margin:6px 0 0}li::marker{color:var(--red)}
 a{color:var(--tx);display:inline-block;margin-left:10px}
+.top{justify-content:flex-start}.cv{flex:0 0 92px;aspect-ratio:2/3;position:relative;overflow:hidden;cursor:pointer;display:grid;place-items:center;border:1px dashed var(--ln);color:var(--mu);font-size:13px;text-align:center}.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cv input{position:absolute;opacity:0;width:1px;height:1px;padding:0}.cv:focus-within{outline:3px solid #f2bd3d}
+body{background-image:radial-gradient(#8884 1px,transparent 1.5px),radial-gradient(#f2bd3d55 1px,transparent 2px),radial-gradient(ellipse at top,#c8102e33,transparent 60%);background-size:47px 47px,113px 113px,100% 700px;background-repeat:repeat,repeat,no-repeat}
+header{position:relative;overflow:hidden}header::after{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(#fff1 0 6deg,transparent 0 14deg);animation:giro 90s linear infinite;pointer-events:none}
+header>div{position:relative;z-index:1}h1{text-shadow:4px 4px 0 #0c1028;font-style:italic}
+@keyframes giro{to{transform:rotate(360deg)}}@keyframes entra{from{opacity:0;transform:translateY(8px)}}@keyframes brillo{50%{filter:brightness(1.5)}}
+.gem{animation:brillo 3s ease-in-out infinite}
+article{border-radius:4px 16px}article.v{box-shadow:0 0 18px -6px var(--f);border-color:var(--f)}
+h2{border-bottom:3px solid var(--red);padding-bottom:4px}
+.panel{display:flex;gap:16px;align-items:center}
+.anillo{flex:0 0 110px;height:110px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(var(--card) 55%,transparent 56%),conic-gradient(#f2bd3d calc(var(--p)*1%),var(--ln) 0);font:800 30px 'Big Shoulders Display',Impact,sans-serif}
+.tag{display:inline-block;padding:0 8px;border-radius:10px;background:var(--f);color:#000;font-size:12px;font-weight:600}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style><link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#c8102e">
+<link rel="icon" type="image/png" href="icon-192.png">
 </head><body>
 <header><div><h1>Bitácora MCU</h1><div id="tot" role="status"></div><div id="gems"></div></div></header>
 <main>
+<section id="fan"></section>
 <input id="q" type="search" placeholder="Buscar película o serie" aria-label="Buscar">
 <nav id="fil"></nav>
 <p><small>Los resúmenes (con spoilers) aparecen solo al marcar el título como visto.</small></p>
@@ -114,7 +128,28 @@ const col=['#3b82f6','#e11d48','#f97316','#eab308','#22c55e','#a855f7'];
 let fil='Todo',crono=true;
 const ORD=[4,22,0,2,1,3,5,6,8,7,9,10,16,13,11,12,14,28,19,17,15,18,21,20,23,27,43,29,25,26,30,31,24,33,35,32,34,39,45,38,36,37,40,41,42,44,47,48,46,50,52,49,51,53,54,55,56,58,57,59];const $=i=>document.getElementById(i);
 const FIL={Todo:()=>1,Películas:x=>x.t=='F',Series:x=>x.t=='S',Vistas:x=>S[x.n],Pendientes:x=>!S[x.n]};
-function draw(){
+function portada(x,i){let u;try{u=localStorage.getItem(K+'-img-'+x.n)}catch(e){}
+return `<label class="cv">${u?`<img src="${u}" alt="Póster de ${x.n}">`:'+ Póster'}<input type="file" accept="image/*" data-c="${i}" aria-label="Elegir póster de ${x.n}"></label>`}
+document.addEventListener('change',ev=>{const i=ev.target.dataset.c,file=ev.target.files?.[0];if(i===undefined||!file)return;
+const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=200;c.height=300;
+const z=Math.max(200/im.width,300/im.height),w=im.width*z,h=im.height*z;c.getContext('2d').drawImage(im,(200-w)/2,(300-h)/2,w,h);
+try{localStorage.setItem(K+'-img-'+D[i].n,c.toDataURL('image/jpeg',.75));draw()}catch(e){$('tot').textContent='No hay espacio para guardar ese póster.'}};im.src=r.result};r.readAsDataURL(file)});
+const FICHA={"Iron Man": ["Jon Favreau", "Robert Downey Jr., Gwyneth Paltrow"], "El increíble Hulk": ["Louis Leterrier", "Edward Norton, Liv Tyler"], "Iron Man 2": ["Jon Favreau", "Robert Downey Jr., Scarlett Johansson"], "Thor": ["Kenneth Branagh", "Chris Hemsworth, Tom Hiddleston"], "Capitán América: El primer vengador": ["Joe Johnston", "Chris Evans, Hayley Atwell"], "Los Vengadores": ["Joss Whedon", "Robert Downey Jr., Chris Evans"], "Iron Man 3": ["Shane Black", "Robert Downey Jr., Guy Pearce"], "Thor: Un mundo oscuro": ["Alan Taylor", "Chris Hemsworth, Natalie Portman"], "Capitán América y el Soldado del Invierno": ["Anthony y Joe Russo", "Chris Evans, Sebastian Stan"], "Guardianes de la Galaxia": ["James Gunn", "Chris Pratt, Zoe Saldaña"], "Vengadores: La era de Ultrón": ["Joss Whedon", "Robert Downey Jr., James Spader"], "Ant-Man": ["Peyton Reed", "Paul Rudd, Evangeline Lilly"], "Capitán América: Civil War": ["Anthony y Joe Russo", "Chris Evans, Robert Downey Jr."], "Doctor Strange": ["Scott Derrickson", "Benedict Cumberbatch, Tilda Swinton"], "Guardianes de la Galaxia Vol. 2": ["James Gunn", "Chris Pratt, Kurt Russell"], "Spider-Man: De regreso a casa": ["Jon Watts", "Tom Holland, Michael Keaton"], "Thor: Ragnarok": ["Taika Waititi", "Chris Hemsworth, Cate Blanchett"], "Pantera Negra": ["Ryan Coogler", "Chadwick Boseman, Michael B. Jordan"], "Vengadores: Infinity War": ["Anthony y Joe Russo", "Robert Downey Jr., Josh Brolin"], "Ant-Man and the Wasp": ["Peyton Reed", "Paul Rudd, Evangeline Lilly"], "Capitana Marvel": ["Anna Boden y Ryan Fleck", "Brie Larson, Samuel L. Jackson"], "Vengadores: Endgame": ["Anthony y Joe Russo", "Robert Downey Jr., Chris Evans"], "Spider-Man: Lejos de casa": ["Jon Watts", "Tom Holland, Jake Gyllenhaal"], "Black Widow": ["Cate Shortland", "Scarlett Johansson, Florence Pugh"], "Shang-Chi": ["Destin Daniel Cretton", "Simu Liu, Tony Leung"], "Eternals": ["Chloé Zhao", "Gemma Chan, Richard Madden"], "Spider-Man: Sin camino a casa": ["Jon Watts", "Tom Holland, Zendaya"], "Doctor Strange en el multiverso de la locura": ["Sam Raimi", "Benedict Cumberbatch, Elizabeth Olsen"], "Thor: Amor y trueno": ["Taika Waititi", "Chris Hemsworth, Natalie Portman"], "Pantera Negra: Wakanda por siempre": ["Ryan Coogler", "Letitia Wright, Tenoch Huerta"], "Ant-Man and the Wasp: Quantumania": ["Peyton Reed", "Paul Rudd, Jonathan Majors"], "Guardianes de la Galaxia Vol. 3": ["James Gunn", "Chris Pratt, Bradley Cooper"], "The Marvels": ["Nia DaCosta", "Brie Larson, Iman Vellani"], "Deadpool & Wolverine": ["Shawn Levy", "Ryan Reynolds, Hugh Jackman"], "Capitán América: Un nuevo mundo": ["Julius Onah", "Anthony Mackie, Harrison Ford"], "Thunderbolts*": ["Jake Schreier", "Florence Pugh, Sebastian Stan"], "Los 4 Fantásticos: Primeros pasos": ["Matt Shakman", "Pedro Pascal, Vanessa Kirby"], "Spider-Man: Brand New Day": ["Destin Daniel Cretton", "Tom Holland, Sadie Sink"], "Avengers: Doomsday": ["Anthony y Joe Russo", "Robert Downey Jr., Chris Hemsworth"]};
+function fan(){
+const v=D.filter(x=>S[x.n]).length,r=['Civil','Recluta de S.H.I.E.L.D.','Agente','Héroe en formación','Vengador','Guardián del multiverso'][v==D.length?5:Math.ceil(v/D.length*4)];
+const sig=ORD.find(i=>!S[D[i].n]),dias=Math.ceil((new Date(2027,11,17)-new Date())/864e5);
+const top=D.filter(x=>S[x.n]?.e).sort((a,b)=>S[b.n].e-S[a.n].e).slice(0,5);
+$('fan').innerHTML=`<div class="panel"><div class="anillo" style="--p:${Math.round(v/D.length*100)}">${Math.round(v/D.length*100)}%</div><p>Tu rango: <strong>${r}</strong><br>${dias>0?`Faltan <strong>${dias} días</strong> para Avengers: Secret Wars (17 dic 2027, fecha sujeta a cambios)`:'Ya llegó la fecha de Secret Wars'}</p></div>
+${sig===undefined?'<p>¡Maratón completa!</p>':`<p>Sigue en tu maratón: <strong>${D[sig].n}</strong> <button data-ir="${sig}">Ir</button></p>`}
+${top.length?`<p>Tu top ${top.length}:</p><ol>${top.map(x=>`<li>${x.n} (${S[x.n].e}★)</li>`).join('')}</ol>`:''}
+<p><button data-bk="1">Exportar progreso</button> <label>Importar: <input id="imp" type="file" accept=".json"></label></p>`}
+document.addEventListener('click',ev=>{const d=ev.target.closest('button')?.dataset;if(!d)return;
+if(d.ir){fil='Todo';$('q').value='';draw();$('a'+d.ir).scrollIntoView({behavior:'smooth'})}
+if(d.bk){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,_img:Object.fromEntries(D.map(x=>[x.n,localStorage.getItem(K+'-img-'+x.n)]).filter(p=>p[1]))})],{type:'application/json'}));a.download='progreso-mcu.json';a.click()}});
+document.addEventListener('change',ev=>{if(ev.target.id!='imp'||!ev.target.files[0])return;
+ev.target.files[0].text().then(t=>{const o=JSON.parse(t);D.forEach(x=>{const e=o[x.n];if(e)S[x.n]={e:Math.min(5,Math.max(0,+e.e||0))}});D.forEach(x=>{const u=o._img?.[x.n];if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u))localStorage.setItem(K+'-img-'+x.n,u)});localStorage.setItem(K,JSON.stringify(S));draw()}).catch(()=>{$('tot').textContent='No se pudo leer ese archivo.'})});
+navigator.storage?.persist?.();
+function draw(){fan();
 const foco=document.activeElement?.dataset.k;
 const v=D.filter(x=>S[x.n]).length;
 $('tot').textContent=`Has visto ${v} de ${D.length} títulos (${Math.round(v/D.length*100)} %)`;
@@ -124,7 +159,8 @@ const q=$('q').value.toLowerCase();let fase=0,h='';
 (crono?ORD:D.map((_,i)=>i)).forEach(i=>{const x=D[i];if(!FIL[fil](x)||!x.n.toLowerCase().includes(q))return;
 if(!crono&&x.f!=fase){fase=x.f;h+=`<h2>Fase ${fase}</h2>`}
 const s=S[x.n];
-h+=`<article class="${s?'v':''}"><div class="top"><div style="flex:1"><h3>${crono?ORD.indexOf(i)+1+'. ':''}${x.n}</h3><small>${x.t=='F'?'Película':'Serie o especial'}, ${x.a}</small><br><button data-k="v${i}" data-v="${i}" aria-pressed="${!!s}">${s?'Vista ✓':'Marcar vista'}</button><a href="https://www.google.com/search?q=${encodeURIComponent(x.n+' '+x.a+' Marvel página oficial Disney+')}" target="_blank" rel="noopener">Página oficial ↗</a></div></div>`;
+h+=`<article id="a${i}" style="--f:${col[x.f-1]}" class="${s?'v':''}"><div class="top">${portada(x,i)}<div style="flex:1"><h3>${crono?ORD.indexOf(i)+1+'. ':''}${x.n}</h3><small><span class="tag">Fase ${x.f}</span> ${x.t=='F'?'🎬 Película':'📺 Serie o especial'}, ${x.a}</small><br><button data-k="v${i}" data-v="${i}" aria-pressed="${!!s}">${s?'Vista ✓':'Marcar vista'}</button><a href="https://www.google.com/search?q=${encodeURIComponent(x.n+' '+x.a+' Marvel página oficial Disney+')}" target="_blank" rel="noopener">Página oficial ↗</a></div></div>`;
+const fi=FICHA[x.n];if(fi)h+=`<p><small>Dirección: ${fi[0]}<br>Protagonistas: ${fi[1]}</small></p>`;
 if(s)h+=`<div class="st">${[1,2,3,4,5].map(e=>`<button data-k="s${i}-${e}" data-s="${i}" data-e="${e}" class="${e<=s.e?'on':''}" aria-label="${e} de 5">★</button>`).join('')}</div><p>${x.r}</p><strong>Lo importante para el universo</strong><ul>${x.h.map(y=>`<li>${y}</li>`).join('')}</ul>`;
 h+='</article>'});
 $('list').innerHTML=h||'<p>No hay títulos con ese filtro. Prueba con “Todo” o borra la búsqueda.</p>';
