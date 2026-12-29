@@ -53,6 +53,9 @@ details{margin-top:8px;border-top:1px solid var(--ln);padding-top:6px}summary{cu
 #imp{position:absolute;opacity:0;width:1px;height:1px;padding:0}.btn:focus-within{outline:3px solid #f2bd3d}
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:8px;justify-content:center;background:var(--card);border-top:2px solid var(--red);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
 #tabs button{flex:1;max-width:220px}
+.top{align-items:flex-start}.cv{flex:0 0 42%;max-width:210px;border-radius:10px;box-shadow:0 6px 16px #0006}.top>div{min-width:0}
+.inf{font-size:13px;color:var(--gold);font-weight:600;margin-top:4px}.gen{display:inline-block;font-size:11px;border:1px solid var(--ln);border-radius:10px;padding:0 7px;margin:4px 4px 0 0}
+.sin{font-size:14px;line-height:1.4;margin:6px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.fondo{width:100%;border-radius:10px;margin-top:8px}.top a{display:block;margin:6px 0 0}
 </style><link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -146,7 +149,7 @@ let fil='Todo',crono=true;
 const ORD=[4,22,0,2,1,3,5,6,8,7,9,10,16,13,11,12,14,28,19,17,15,18,21,20,23,27,43,29,25,26,30,31,24,33,35,32,34,39,45,38,36,37,40,41,42,44,47,48,46,50,52,49,51,53,54,55,56,58,57,59];const $=i=>document.getElementById(i);
 const FIL={Todo:()=>1,Películas:x=>x.t=='F',Series:x=>x.t=='S',Vistas:x=>S[x.n],Pendientes:x=>!S[x.n]};
 function portada(x,i){let u;try{u=localStorage.getItem(K+'-img-'+x.n)}catch(e){}
-const m=TM[x.n];if(!u&&m?.p&&/^\/[\w.-]+$/.test(m.p))u='https://image.tmdb.org/t/p/w185'+m.p;
+const m=TM[x.n];if(!u&&m?.p&&/^\/[\w.-]+$/.test(m.p))u='https://image.tmdb.org/t/p/w342'+m.p;
 return `<label class="cv">${u?`<img src="${u}" alt="Póster de ${x.n}">`:'+ Póster'}<input type="file" accept="image/*" data-c="${i}" aria-label="Elegir póster de ${x.n}"></label>`}
 document.addEventListener('change',ev=>{const i=ev.target.dataset.c,file=ev.target.files?.[0];if(i===undefined||!file)return;
 const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=200;c.height=300;
@@ -174,11 +177,11 @@ function pestana(t){$('cat').hidden=t!='cat';$('fan').hidden=t!='fan';document.q
 const TK=K+'-tmdb',TD=K+'-tmdb-datos';let TM={};try{TM=JSON.parse(localStorage.getItem(TD))||{}}catch(e){}
 const EN=['Iron Man','The Incredible Hulk','Iron Man 2','Thor','Captain America: The First Avenger','The Avengers','Iron Man 3',"Agents of S.H.I.E.L.D.",'Thor: The Dark World','Captain America: The Winter Soldier','Guardians of the Galaxy','Avengers: Age of Ultron','Ant-Man','Daredevil','Captain America: Civil War','Doctor Strange','Guardians of the Galaxy Vol. 2','Spider-Man: Homecoming','Thor: Ragnarok','Black Panther','Avengers: Infinity War','Ant-Man and the Wasp','Captain Marvel','Avengers: Endgame','Spider-Man: Far From Home','WandaVision','The Falcon and the Winter Soldier','Loki','Black Widow','What If...?','Shang-Chi and the Legend of the Ten Rings','Eternals','Hawkeye','Spider-Man: No Way Home','Moon Knight','Doctor Strange in the Multiverse of Madness','Ms. Marvel','Thor: Love and Thunder','She-Hulk: Attorney at Law','Black Panther: Wakanda Forever','Ant-Man and the Wasp: Quantumania','Guardians of the Galaxy Vol. 3','Secret Invasion','Loki','The Marvels','Echo',"X-Men '97",'Deadpool & Wolverine','Agatha All Along','Captain America: Brave New World','Daredevil: Born Again','Thunderbolts*','Ironheart','The Fantastic Four: First Steps','Wonder Man','Daredevil: Born Again','The Punisher: One Last Kill','Spider-Man: Brand New Day','VisionQuest','Avengers: Doomsday'];
 function ajustes(){let t='';try{t=localStorage.getItem(TK)||''}catch(e){}
-return `<div><p><strong>Pósters automáticos (TMDB)</strong><br><small>${t?'Clave guardada en este dispositivo.':'Pega tu clave de API o token de lectura de TMDB.'} ${Object.keys(TM).length} de ${D.length} cargados.</small></p><input id="tk" type="password" aria-label="Clave de TMDB" autocomplete="off"><p><button data-tm="1">Cargar pósters y sinopsis</button></p><small id="tmsg" role="status"></small><p><small>This product uses the TMDB API but is not endorsed or certified by TMDB.</small></p></div>`}
+return `<div><p><strong>Pósters automáticos (TMDB)</strong><br><small>${t?'Clave guardada en este dispositivo.':'Pega tu clave de API o token de lectura de TMDB.'} ${Object.values(TM).filter(m=>m.v==2).length} de ${D.length} cargados.</small></p><input id="tk" type="password" aria-label="Clave de TMDB" autocomplete="off"><p><button data-tm="1">Cargar pósters y sinopsis</button></p><small id="tmsg" role="status"></small><p><small>This product uses the TMDB API but is not endorsed or certified by TMDB.</small></p></div>`}
 async function tmdb(){let t=$('tk').value.trim();try{t=t||localStorage.getItem(TK)}catch(e){}
 if(!t){$('tmsg').textContent='Falta la clave.';return}
 const v3=t.length==32,msg=m=>{const el=$('tmsg');if(el)el.textContent=m};let fallos=0,causa='',seguidos=0;
-for(let i=0;i<D.length;i++){const x=D[i];if(TM[x.n])continue;msg(`Cargando ${i+1} de ${D.length}…`);
+for(let i=0;i<D.length;i++){const x=D[i];if(TM[x.n]?.v==2)continue;msg(`Cargando ${i+1} de ${D.length}…`);
 const serieSiguiente=/temporada/.test(x.n);let hit;
 try{for(const tipo of x.t=='F'?['movie','tv']:['tv','movie']){
 const q=new URLSearchParams({query:EN[i],language:'es-MX'});if(!serieSiguiente)q.set(tipo=='movie'?'primary_release_year':'first_air_date_year',x.a);if(v3)q.set('api_key',t);
@@ -186,11 +189,21 @@ const r=await fetch(`https://api.themoviedb.org/3/search/${tipo}?${q}`,v3?{}:{he
 if(r.status==401){msg('TMDB rechazó la clave. Revísala.');return}
 if(!r.ok)throw new Error('TMDB respondió con el código '+r.status);
 const l=(await r.json()).results;hit=l.find(m=>(m.original_title||m.original_name||'').toLowerCase()==EN[i].toLowerCase())||l[0];
-if(hit){TM[x.n]={p:hit.poster_path,o:hit.overview};break}}
+if(hit){const d=new URLSearchParams({language:'es-MX',append_to_response:'credits'});if(v3)d.set('api_key',t);
+const r2=await fetch(`https://api.themoviedb.org/3/${tipo}/${hit.id}?${d}`,v3?{}:{headers:{Authorization:'Bearer '+t}});
+if(!r2.ok)throw new Error('TMDB respondió con el código '+r2.status);const m=await r2.json();
+TM[x.n]={v:2,p:m.poster_path,b:m.backdrop_path,o:m.overview,n:m.vote_average,f:m.release_date||m.first_air_date,d:m.runtime,e:m.number_of_episodes,g:(m.genres||[]).slice(0,3).map(z=>z.name),c:(m.credits?.cast||[]).slice(0,6).map(z=>z.name+(z.character?' ('+z.character+')':''))};break}}
 seguidos=0;if(!hit){fallos++;causa='sin resultados'}}catch(e){fallos++;causa=e.name+': '+e.message;if(++seguidos==3){msg('Me detuve tras 3 errores. '+causa);return}}}
 try{localStorage.setItem(TK,t);localStorage.setItem(TD,JSON.stringify(TM))}catch(e){}
 draw();msg(fallos?`Listo. ${fallos} no se cargaron. Causa del último: ${causa}`:'Listo.')}
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-tm]'))tmdb()});
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const img=(r,w)=>/^\/[\w.-]+$/.test(r||'')?`https://image.tmdb.org/t/p/${w}${r}`:'';
+function extra(x){const m=TM[x.n];if(!m)return'';
+const info=[m.n?'⭐ '+(+m.n).toFixed(1)+' TMDB':'',m.d?Math.floor(m.d/60)+' h '+m.d%60+' min':'',x.t=='S'&&m.e?m.e+' episodios':''].filter(Boolean).join(' · ');
+return `${info?`<div class="inf">${info}</div>`:''}<div>${(m.g||[]).map(g=>`<span class="gen">${esc(g)}</span>`).join('')}</div>${m.o?`<p class="sin">${esc(m.o)}</p>`:''}`}
+function mas(x){const m=TM[x.n];if(!m)return'';
+return `${img(m.b,'w780')?`<img class="fondo" loading="lazy" src="${img(m.b,'w780')}" alt="">`:''}${m.o?`<p>${esc(m.o)}</p>`:''}${m.f?`<p><small>Estreno: ${esc(m.f.split('-').reverse().join('/'))}</small></p>`:''}${m.c?.length?`<strong>Reparto</strong><ul>${m.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}`}
 function draw(){fan();
 const foco=document.activeElement?.dataset.k;
 const v=D.filter(x=>S[x.n]).length;
@@ -201,8 +214,8 @@ const q=$('q').value.toLowerCase();let fase=0,h='';
 (crono?ORD:D.map((_,i)=>i)).forEach(i=>{const x=D[i];if(!FIL[fil](x)||!x.n.toLowerCase().includes(q))return;
 if(!crono&&x.f!=fase){fase=x.f;h+=`<h2>Fase ${fase}</h2>`}
 const s=S[x.n];
-h+=`<article id="a${i}" style="--f:${col[x.f-1]}" class="${s?'v':''}"><div class="top">${portada(x,i)}<div style="flex:1"><h3>${crono?ORD.indexOf(i)+1+'. ':''}${x.n}</h3><small><span class="tag">Fase ${x.f}</span> ${x.t=='F'?'🎬 Película':'📺 Serie o especial'}, ${x.a}</small><br><button data-k="v${i}" data-v="${i}" aria-pressed="${!!s}">${s?'Vista ✓':'Marcar vista'}</button><a href="https://www.google.com/search?q=${encodeURIComponent(x.n+' '+x.a+' Marvel página oficial Disney+')}" target="_blank" rel="noopener">Página oficial ↗</a></div></div>`;
-const fi=FICHA[x.n];if(fi)h+=`<details data-d="f${i}" ${abiertos.has('f'+i)?'open':''}><summary>Ficha</summary>${TM[x.n]?.o?`<p>${TM[x.n].o.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</p>`:''}<p><small>Dirección: ${fi[0]}<br>Protagonistas: ${fi[1]}</small></p></details>`;
+h+=`<article id="a${i}" style="--f:${col[x.f-1]}" class="${s?'v':''}"><div class="top">${portada(x,i)}<div style="flex:1"><h3>${crono?ORD.indexOf(i)+1+'. ':''}${x.n}</h3><small><span class="tag">Fase ${x.f}</span> ${x.t=='F'?'🎬 Película':'📺 Serie o especial'}, ${x.a}</small>${extra(x)}<br><button data-k="v${i}" data-v="${i}" aria-pressed="${!!s}">${s?'Vista ✓':'Marcar vista'}</button><a href="https://www.google.com/search?q=${encodeURIComponent(x.n+' '+x.a+' Marvel página oficial Disney+')}" target="_blank" rel="noopener">Página oficial ↗</a></div></div>`;
+const fi=FICHA[x.n];if(fi||TM[x.n])h+=`<details data-d="f${i}" ${abiertos.has('f'+i)?'open':''}><summary>Ver más información</summary>${mas(x)}${fi?`<p><small>Dirección: ${fi[0]}<br>Protagonistas: ${fi[1]}</small></p>`:''}</details>`;
 if(s)h+=`<div class="st">${[1,2,3,4,5].map(e=>`<button data-k="s${i}-${e}" data-s="${i}" data-e="${e}" class="${e<=s.e?'on':''}" aria-label="${e} de 5">★</button>`).join('')}</div><details data-d="r${i}" ${abiertos.has('r'+i)?'open':''}><summary>Resumen y lo importante</summary><p>${x.r}</p><ul>${x.h.map(y=>`<li>${y}</li>`).join('')}</ul></details>`;
 h+='</article>'});
 $('list').innerHTML=h||'<p>No hay títulos con ese filtro. Prueba con “Todo” o borra la búsqueda.</p>';
