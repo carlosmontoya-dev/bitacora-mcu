@@ -38,6 +38,21 @@ h2{border-bottom:3px solid var(--red);padding-bottom:4px}
 .anillo{flex:0 0 110px;height:110px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(var(--card) 55%,transparent 56%),conic-gradient(#f2bd3d calc(var(--p)*1%),var(--ln) 0);font:800 30px 'Big Shoulders Display',Impact,sans-serif}
 .tag{display:inline-block;padding:0 8px;border-radius:10px;background:var(--f);color:#000;font-size:12px;font-weight:600}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+[hidden]{display:none!important}
+header{padding:16px}h1{font-size:clamp(34px,9vw,56px)}
+main{padding-bottom:90px}
+.barra{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0}
+nav#fil{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+button,#q,.btn{border-radius:999px;white-space:nowrap}button:active{transform:scale(.95)}
+article{padding:10px;border-left-width:1px;border-top:4px solid var(--f);box-shadow:0 4px 14px #0002}
+article{scroll-margin-top:120px}.top{gap:12px}.top h3{font-size:21px;margin-bottom:4px}.top a{font-size:14px}.top button{margin-top:8px}
+details{margin-top:8px;border-top:1px solid var(--ln);padding-top:6px}summary{cursor:pointer;font-weight:600}
+.st{text-align:center}.st button{font-size:34px}
+#fan>*{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px 16px;margin:0 0 12px}
+#fan ol{padding-left:36px}.btn{display:inline-block;border:1px solid var(--ln);padding:8px 14px;cursor:pointer}
+#imp{position:absolute;opacity:0;width:1px;height:1px;padding:0}.btn:focus-within{outline:3px solid #f2bd3d}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:8px;justify-content:center;background:var(--card);border-top:2px solid var(--red);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+#tabs button{flex:1;max-width:220px}
 </style><link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -47,12 +62,14 @@ h2{border-bottom:3px solid var(--red);padding-bottom:4px}
 </head><body>
 <header><div><h1>Bitácora MCU</h1><div id="tot" role="status"></div><div id="gems"></div></div></header>
 <main>
-<section id="fan"></section>
+<section id="fan" hidden></section>
+<div id="cat"><div class="barra">
 <input id="q" type="search" placeholder="Buscar película o serie" aria-label="Buscar">
-<nav id="fil"></nav>
+<nav id="fil"></nav></div>
 <p><small>Los resúmenes (con spoilers) aparecen solo al marcar el título como visto.</small></p>
-<div id="list"></div>
+<div id="list"></div></div>
 </main>
+<nav id="tabs" aria-label="Secciones"><button data-tab="cat" aria-pressed="true">🎬 Catálogo</button><button data-tab="fan" aria-pressed="false">🏆 Mi progreso</button></nav>
 <script>
 // F = película, S = serie o especial. Formato: tipo|año|título|resumen|hechos
 const RAW=`#1
@@ -142,13 +159,17 @@ const top=D.filter(x=>S[x.n]?.e).sort((a,b)=>S[b.n].e-S[a.n].e).slice(0,5);
 $('fan').innerHTML=`<div class="panel"><div class="anillo" style="--p:${Math.round(v/D.length*100)}">${Math.round(v/D.length*100)}%</div><p>Tu rango: <strong>${r}</strong><br>${dias>0?`Faltan <strong>${dias} días</strong> para Avengers: Secret Wars (17 dic 2027, fecha sujeta a cambios)`:'Ya llegó la fecha de Secret Wars'}</p></div>
 ${sig===undefined?'<p>¡Maratón completa!</p>':`<p>Sigue en tu maratón: <strong>${D[sig].n}</strong> <button data-ir="${sig}">Ir</button></p>`}
 ${top.length?`<p>Tu top ${top.length}:</p><ol>${top.map(x=>`<li>${x.n} (${S[x.n].e}★)</li>`).join('')}</ol>`:''}
-<p><button data-bk="1">Exportar progreso</button> <label>Importar: <input id="imp" type="file" accept=".json"></label></p>`}
+<p><button data-bk="1">Exportar progreso</button> <label class="btn">Importar progreso<input id="imp" type="file" accept=".json"></label></p>`}
 document.addEventListener('click',ev=>{const d=ev.target.closest('button')?.dataset;if(!d)return;
-if(d.ir){fil='Todo';$('q').value='';draw();$('a'+d.ir).scrollIntoView({behavior:'smooth'})}
+if(d.tab){pestana(d.tab);scrollTo(0,0)}
+if(d.ir){pestana('cat');fil='Todo';$('q').value='';draw();$('a'+d.ir).scrollIntoView({behavior:'smooth'})}
 if(d.bk){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,_img:Object.fromEntries(D.map(x=>[x.n,localStorage.getItem(K+'-img-'+x.n)]).filter(p=>p[1]))})],{type:'application/json'}));a.download='progreso-mcu.json';a.click()}});
 document.addEventListener('change',ev=>{if(ev.target.id!='imp'||!ev.target.files[0])return;
 ev.target.files[0].text().then(t=>{const o=JSON.parse(t);D.forEach(x=>{const e=o[x.n];if(e)S[x.n]={e:Math.min(5,Math.max(0,+e.e||0))}});D.forEach(x=>{const u=o._img?.[x.n];if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u))localStorage.setItem(K+'-img-'+x.n,u)});localStorage.setItem(K,JSON.stringify(S));draw()}).catch(()=>{$('tot').textContent='No se pudo leer ese archivo.'})});
 navigator.storage?.persist?.();
+const abiertos=new Set();
+document.addEventListener('toggle',ev=>{const k=ev.target.dataset?.d;if(k)ev.target.open?abiertos.add(k):abiertos.delete(k)},true);
+function pestana(t){$('cat').hidden=t!='cat';$('fan').hidden=t!='fan';document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab==t))}
 function draw(){fan();
 const foco=document.activeElement?.dataset.k;
 const v=D.filter(x=>S[x.n]).length;
@@ -160,8 +181,8 @@ const q=$('q').value.toLowerCase();let fase=0,h='';
 if(!crono&&x.f!=fase){fase=x.f;h+=`<h2>Fase ${fase}</h2>`}
 const s=S[x.n];
 h+=`<article id="a${i}" style="--f:${col[x.f-1]}" class="${s?'v':''}"><div class="top">${portada(x,i)}<div style="flex:1"><h3>${crono?ORD.indexOf(i)+1+'. ':''}${x.n}</h3><small><span class="tag">Fase ${x.f}</span> ${x.t=='F'?'🎬 Película':'📺 Serie o especial'}, ${x.a}</small><br><button data-k="v${i}" data-v="${i}" aria-pressed="${!!s}">${s?'Vista ✓':'Marcar vista'}</button><a href="https://www.google.com/search?q=${encodeURIComponent(x.n+' '+x.a+' Marvel página oficial Disney+')}" target="_blank" rel="noopener">Página oficial ↗</a></div></div>`;
-const fi=FICHA[x.n];if(fi)h+=`<p><small>Dirección: ${fi[0]}<br>Protagonistas: ${fi[1]}</small></p>`;
-if(s)h+=`<div class="st">${[1,2,3,4,5].map(e=>`<button data-k="s${i}-${e}" data-s="${i}" data-e="${e}" class="${e<=s.e?'on':''}" aria-label="${e} de 5">★</button>`).join('')}</div><p>${x.r}</p><strong>Lo importante para el universo</strong><ul>${x.h.map(y=>`<li>${y}</li>`).join('')}</ul>`;
+const fi=FICHA[x.n];if(fi)h+=`<details data-d="f${i}" ${abiertos.has('f'+i)?'open':''}><summary>Ficha</summary><p><small>Dirección: ${fi[0]}<br>Protagonistas: ${fi[1]}</small></p></details>`;
+if(s)h+=`<div class="st">${[1,2,3,4,5].map(e=>`<button data-k="s${i}-${e}" data-s="${i}" data-e="${e}" class="${e<=s.e?'on':''}" aria-label="${e} de 5">★</button>`).join('')}</div><details data-d="r${i}" ${abiertos.has('r'+i)?'open':''}><summary>Resumen y lo importante</summary><p>${x.r}</p><ul>${x.h.map(y=>`<li>${y}</li>`).join('')}</ul></details>`;
 h+='</article>'});
 $('list').innerHTML=h||'<p>No hay títulos con ese filtro. Prueba con “Todo” o borra la búsqueda.</p>';
 if(foco)document.querySelector(`[data-k="${foco}"]`)?.focus({preventScroll:true});
@@ -169,7 +190,7 @@ if(foco)document.querySelector(`[data-k="${foco}"]`)?.focus({preventScroll:true}
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.f)fil=d.f;
 if(d.o)crono=!crono;
-if(d.v){const n=D[d.v].n;S[n]?delete S[n]:S[n]={e:0}}
+if(d.v){const n=D[d.v].n;if(S[n])delete S[n];else{S[n]={e:0};abiertos.add('r'+d.v)}}
 if(d.s)S[D[d.s].n].e=+d.e;
 try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
 draw()});
